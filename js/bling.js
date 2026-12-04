@@ -42,7 +42,8 @@ export const NECK = {
 // the body's front edge reaches y 276 in the sprite and the floor is just below:
 // a pendant may dangle right down to it, not through it
 export const BODY_BOTTOM = 284;
-const EARS = [[17, 158], [207, 158]];
+// Pin at the outer contour beside the eyes so the charms hang off the sides.
+const EARS = [[12, 170], [211, 170]];
 const EAR = { lightning_earrings: { length: 16, heavy: 2 }, banana_hoops: { length: 12, heavy: 2.5 } };
 export const EAR_SCALE = 1.45;
 export const NODES = 25, MID = 12;
