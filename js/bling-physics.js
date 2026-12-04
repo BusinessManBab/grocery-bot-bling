@@ -3,9 +3,8 @@
 // y grows downwards, angles are degrees clockwise like CSS rotate().
 
 export const BOT = {
+  size: [223.5, 280.5], // meta.crop width and height
   origin: [112.06, 261.65], // feet: the body's transform origin
-  head: [112, 119], // the rim round the top opening, where the basket (or a hat) sits
-  domeRadius: 192, // fitted to the body sprite's silhouette near the top
   bodyH: 147.14, // meta.base[1] - meta.seat[1]
   // eye boxes at rest (centre, half width, half height), used to keep chains off the face
   eyes: [[76.06, 182.44, 21.3, 31.7], [147.36, 181.64, 21.3, 31.7]],
@@ -35,74 +34,6 @@ export function restPoint(pose, [X, Y]) {
 }
 
 export const REST_POSE = Object.freeze({ lift: 0, lean: 0, sx: 1, sy: 1 });
-
-// A hat (crown, tiara) is a loose rigid body resting on the dome. It is never glued:
-// the head pushes it up on take-off, and when the head's squash-and-stretch slows
-// down faster than gravity the hat keeps going and floats for a moment, then lands,
-// bounces a little, rocks and slides back to the top of the dome.
-// stretch: share of the head's squash-and-stretch speed a loose (unglued) hat picks up;
-// it always gets the whole jump speed of the body.
-export function createHat({ restitution = .28, friction = 7, drag = .35, spin = .5, stretch = .5 } = {}) {
-  const h = { x: BOT.head[0], y: BOT.head[1], vx: 0, vy: 0, a: 0, va: 0, contact: true, gap: 0 };
-  let prev = null, prevLift = 0;
-  h.step = (dt, pose) => {
-    const s = bodyPoint(pose, BOT.head);
-    const vs = prev ? [(s[0] - prev[0]) / dt, (s[1] - prev[1]) / dt] : [0, 0];
-    const liftV = prev ? (pose.lift - prevLift) / dt : 0;
-    prev = s; prevLift = pose.lift;
-    const c = Math.cos(rad(pose.lean)), sn = Math.sin(rad(pose.lean));
-    const R = BOT.domeRadius * pose.sx * pose.sx / pose.sy; // the dome flattens when squashed
-
-    h.vy += GRAVITY * dt;
-    const k = Math.exp(-drag * dt);
-    h.vx *= k; h.vy *= k;
-    h.x += h.vx * dt; h.y += h.vy * dt;
-
-    // into head space: u along the head, v down into it
-    const dx = h.x - s[0], dy = h.y - s[1];
-    let u = dx * c + dy * sn, v = -dx * sn + dy * c;
-    const rvx = h.vx - vs[0], rvy = h.vy - vs[1];
-    let ru = rvx * c + rvy * sn, rv = -rvx * sn + rvy * c;
-    const surface = u * u / (2 * R);
-    h.gap = surface - v;
-    const touching = v >= surface - .05;
-    if (touching) {
-      v = surface;
-      if (rv > 0) {
-        const impact = rv;
-        rv = impact > 40 ? -impact * restitution : 0;
-        h.va += impact * spin * Math.max(-1, Math.min(1, u / 30)); // landing off-centre rocks it
-      }
-      // The rim hugs the dome like a socket: it pulls the hat back over the crown of
-      // the head (a hat balanced on a bare hill would just slide off).
-      ru -= 420 * u * dt;
-      ru *= Math.exp(-friction * dt);
-      const slope = Math.atan(u / R) * 180 / Math.PI;
-      h.va += (420 * (pose.lean + slope - h.a) - 26 * h.va) * dt;
-    } else {
-      h.va *= Math.exp(-.6 * dt);
-    }
-    h.contact = touching;
-    h.gap = touching ? 0 : surface - v; // what you see: never inside the head
-    h.a += h.va * dt;
-    h.x = s[0] + u * c - v * sn; h.y = s[1] + u * sn + v * c;
-    const hu = vs[0] * c + vs[1] * sn, hv = -vs[0] * sn + vs[1] * c; // head velocity, head space
-    let wv = hv + rv;
-    if (touching && hv < 0) {
-      // pushed up: keep the body's jump speed, only part of the stretch's extra kick
-      const jump = liftV * c;
-      wv = Math.max(hv, Math.min(jump, jump + (hv - jump) * stretch)) + Math.min(0, rv);
-    }
-    const wu = hu + ru;
-    h.vx = wu * c - wv * sn; h.vy = wu * sn + wv * c;
-  };
-  h.reset = pose => {
-    prev = null;
-    [h.x, h.y] = bodyPoint(pose, BOT.head);
-    h.vx = h.vy = h.va = 0; h.a = pose.lean;
-  };
-  return h;
-}
 
 // A chain or earring: a Verlet rope pinned to body points. Heavier beads (pendants)
 // swing slower and pull the chain into a V; links never stretch more than a few %.
@@ -188,7 +119,7 @@ export function createWorld() {
     add(b, pose = from || REST_POSE) { b.reset(pose); bodies.push(b); return b; },
     clear() { bodies.length = 0; },
     // The pose only changes once per animation frame; slide it across the substeps
-    // so the head never seems to teleport (that would fling the hat).
+    // so a pinned rope end never seems to teleport (that would fling the chain).
     advance(dt, pose) {
       const start = from || pose;
       const total = acc + Math.min(.05, dt);

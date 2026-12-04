@@ -151,6 +151,7 @@ export function createGarageBot(host, { meta, sprite, colour, eyes = 'dots', red
   let raf = 0, last = 0, visible = true, dead = false, t0 = performance.now();
   // Body pose in crop units for worn bling (bling-physics.js), and who wants it each frame.
   const pose = { lift: 0, lean: 0, sx: 1, sy: 1 };
+  let hat = null;
   const frameHooks = new Set();
   let cropPerPx = 0;
   const measure = () => { cropPerPx = el.clientWidth ? cw / el.clientWidth : 0; };
@@ -228,6 +229,7 @@ export function createGarageBot(host, { meta, sprite, colour, eyes = 'dots', red
     const seatDrop = bodyH * (1 - sy);
     const rad = lean * Math.PI / 180;
     basket.style.transform = `translate3d(${(Math.sin(rad) * bodyH + B.bx.v).toFixed(2)}px, ${(lift + seatDrop + B.by.v).toFixed(2)}px, 0) rotate(${(lean + B.brot.v).toFixed(2)}deg)`;
+    if (hat) hat.style.transform = basket.style.transform;
     const air = Math.min(1, -B.y.v / .25);
     shadow.style.transform = `scale(${(1 - air * .3).toFixed(3)}, ${(1 - air * .2).toFixed(3)})`;
     shadow.style.opacity = (1 - air * .65).toFixed(3);
@@ -347,8 +349,15 @@ export function createGarageBot(host, { meta, sprite, colour, eyes = 'dots', red
   return {
     el,
     size: [cw, ch],
-    // false hides the basket, e.g. while a crown or tiara is worn instead
-    setBasket(on) { basket.style.display = on ? '' : 'none'; },
+    // Wear something in the basket's place (a crown, a tiara): it gets exactly the
+    // basket's motion. null brings the basket back.
+    setHat(node) {
+      hat?.remove();
+      hat = node || null;
+      basket.style.display = hat ? 'none' : '';
+      if (hat) { hat.style.transformOrigin = basket.style.transformOrigin; basket.after(hat); }
+      render(performance.now());
+    },
     onFrame(hook) { frameHooks.add(hook); hook(0, pose); wake(); return () => frameHooks.delete(hook); },
     setLook,
     setMood,
