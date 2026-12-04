@@ -33,21 +33,23 @@ export function cleanOutfit(ids) {
 // Necklaces go round the bot's neck: from behind the body low on the sides, over the
 // round belly well under the face, the pendant dangling near the bottom like a
 // rapper's chain. chest(x) is the belly bulge the chain drapes over.
-export const NECK_ANCHORS = [[14, 212], [210, 212]];
+export const NECK_ANCHORS = [[13, 227], [211, 227]];
 const smoothstep = t => t * t * (3 - 2 * t);
-export const chest = x => 212 + 24 * smoothstep(Math.max(0, Math.min(1, (94 - Math.abs(x - 112)) / 40)));
+export const chest = x => 227 + 22 * smoothstep(Math.max(0, Math.min(1, (95 - Math.abs(x - 112)) / 40)));
 export const NECK = {
-  hat_trick_chain: { length: 211, heavy: 5, gap: 7.2 },
-  unstoppable_chain: { length: 211, heavy: 4, gap: 6.4 },
-  flawless_pearls: { length: 210.5, heavy: 3, gap: 10.5 },
+  hat_trick_chain: { length: 211, heavy: 5, gap: 8 },
+  unstoppable_chain: { length: 211, heavy: 4, gap: 7 },
+  flawless_pearls: { length: 211, heavy: 3, gap: 11 },
 };
-// the body's front edge reaches y 276 in the sprite; pendants stop short of it
-export const BODY_BOTTOM = 274;
+// the body's front edge reaches y 276 in the sprite and the floor is just below:
+// a pendant may dangle right down to it, not through it
+export const BODY_BOTTOM = 284;
 const EARS = [[17, 158], [207, 158]];
-const EAR = { lightning_earrings: { length: 14, heavy: 2 }, banana_hoops: { length: 10, heavy: 2.5 } };
+const EAR = { lightning_earrings: { length: 16, heavy: 2 }, banana_hoops: { length: 12, heavy: 2.5 } };
+export const EAR_SCALE = 1.45;
 export const NODES = 25, MID = 12;
-// pendants are drawn at this scale; the tallest (the medallion) then hangs about 26 units
-export const PENDANT_SCALE = .62, PENDANT_DROP = 2 + 38 * PENDANT_SCALE;
+// pendants are drawn at this scale; the tallest (the medallion) then hangs about 23 units
+export const PENDANT_SCALE = .55, PENDANT_DROP = 2 + 38 * PENDANT_SCALE;
 
 // ---------- shared paint ----------
 let uid = 0;
@@ -70,6 +72,17 @@ ${lin('silver', [[0, '#ffffff'], [.3, '#f3f5f8'], [.7, '#c9cfd8'], [1, '#8f98a6'
 ${rad('silverBall', [[0, '#ffffff'], [.45, '#e6eaf0'], [1, '#8f98a6']])}
 ${rad('pearl', [[0, '#ffffff'], [.5, '#f6f0e8'], [.85, '#d9cbbb'], [1, '#b8a794']], .34, .28, .85)}
 ${rad('ice', [[0, '#ffffff'], [.5, '#e4f6ff'], [1, '#86b7d6']])}
+${lin('goldCyl', [[0, '#7a4604'], [.1, '#c27d0c'], [.26, '#ffe9a0'], [.36, '#ffd04e'], [.62, '#e9a01c'], [.86, '#a9690a'], [1, '#6e3e03']], 1, 0)}
+${lin('cone', [[0, '#9a5d05'], [.3, '#fff0b0'], [.45, '#ffd04e'], [.8, '#c27d0c'], [1, '#7a4604']], 1, 0)}
+${lin('goldDark', [[0, '#e0a12a'], [1, '#7a4604']])}
+${rad('goldBallDark', [[0, '#f6d27a'], [.5, '#c98a12'], [1, '#6e3e03']])}
+${rad('inside', [[0, '#2e1902'], [.7, '#4f2c04'], [1, '#8a5106']], .5, .35, .7)}
+${lin('ao', [[0, '#3a1e00', 0], [.55, '#3a1e00', 0], [1, '#3a1e00', .38]])}
+${lin('bevel', [[0, '#fff6cf'], [.45, '#f2b52c'], [1, '#7a4604']], 1, 1)}
+${lin('recess', [[0, '#8e5405'], [.55, '#e3a020'], [1, '#ffe59a']], 1, 1)}
+${lin('silverBevel', [[0, '#ffffff'], [.5, '#cfd5de'], [1, '#6d7684']], 1, 1)}
+${lin('silverRecess', [[0, '#7d8694'], [.6, '#d6dbe3'], [1, '#ffffff']], 1, 1)}
+${lin('banana', [[0, '#fff4b0'], [.45, '#f6cd3c'], [1, '#c48610']])}
 ${lin('flame', [[0, '#ffe27a'], [.45, '#ff9b2e'], [1, '#d9431b']])}
 <filter id="${id}soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
 <filter id="${id}glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.1"/></filter>
@@ -78,13 +91,14 @@ ${links(id)}
 </defs>`;
 }
 
-// one chain link of each kind, centred, pointing along +x
+// one chain link of each kind, centred, pointing along +x. Each has a darker copy
+// under it for thickness and a hole whose lower inner edge catches the light.
 const links = id => `
-<g id="${id}cuban"><rect x="-5.4" y="-4.6" width="10.8" height="9.2" rx="4.4" fill="url(#${id}gold)"/><rect x="-2.5" y="-1.3" width="5" height="2.6" rx="1.3" fill="#8e5405" opacity=".75"/><rect x="-3.8" y="-3.6" width="6" height="1.6" rx=".8" fill="#fffbe6" opacity=".8"/></g>
-<g id="${id}cubanSide"><rect x="-5" y="-2.6" width="10" height="5.2" rx="2.6" fill="url(#${id}gold)"/><rect x="-3.4" y="-1.9" width="5" height="1.1" rx=".55" fill="#fffbe6" opacity=".7"/></g>
-<g id="${id}rope"><rect x="-4.4" y="-3.6" width="8.8" height="7.2" rx="3.4" fill="url(#${id}silver)"/><rect x="-2.2" y="-1.1" width="4.4" height="2.2" rx="1.1" fill="#6d7684" opacity=".65"/><circle cx="-1.7" cy="-2" r="1.1" fill="#fff"/></g>
-<g id="${id}ropeIce"><rect x="-4.4" y="-3.6" width="8.8" height="7.2" rx="3.4" fill="url(#${id}ice)"/><path d="M0 -3.2l.8 2.4 2.4.8-2.4.8-.8 2.4-.8-2.4-2.4-.8 2.4-.8z" fill="#fff"/></g>
-<g id="${id}pearl"><circle r="4.5" fill="url(#${id}pearl)"/><ellipse cx="-1.5" cy="-1.8" rx="1.5" ry="1" fill="#fff" opacity=".9"/></g>`;
+<g id="${id}cuban"><rect x="-6.2" y="-4.2" width="12.4" height="9.8" rx="4.9" fill="#6e3e03"/><rect x="-6.2" y="-5.4" width="12.4" height="9.8" rx="4.9" fill="url(#${id}gold)"/><rect x="-3.2" y="-2.1" width="6.4" height="3.2" rx="1.6" fill="#3d2203"/><path d="M-2.4 .9H2.4" stroke="#ffe07a" stroke-width=".9" stroke-linecap="round"/><path d="M-4.4 -4H1.6" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".9"/></g>
+<g id="${id}cubanSide"><rect x="-5.8" y="-2.3" width="11.6" height="6" rx="3" fill="#6e3e03"/><rect x="-5.8" y="-3.4" width="11.6" height="6" rx="3" fill="url(#${id}gold)"/><path d="M-3.8 -2.2H2.4" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".85"/><path d="M-3.4 1.6H3.4" stroke="#8e5405" stroke-width=".8" stroke-linecap="round" opacity=".7"/></g>
+<g id="${id}rope"><rect x="-5" y="-3.4" width="10" height="8" rx="3.8" fill="#5f6874"/><rect x="-5" y="-4.4" width="10" height="8" rx="3.8" fill="url(#${id}silver)"/><rect x="-2.4" y="-1.6" width="4.8" height="2.5" rx="1.25" fill="#4a525d"/><path d="M-2 .6H2" stroke="#fff" stroke-width=".8" stroke-linecap="round"/><path d="M-3.4 -3.2H1" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></g>
+<g id="${id}ropeIce"><rect x="-5" y="-3.4" width="10" height="8" rx="3.8" fill="#5f8aa6"/><rect x="-5" y="-4.4" width="10" height="8" rx="3.8" fill="url(#${id}ice)"/><path d="M-2.6 -.4L0 -3L2.6 -.4L0 2.2Z" fill="#fff" opacity=".9"/><path d="M0 -3V2.2M-2.6 -.4H2.6" stroke="#9fd2ee" stroke-width=".5"/></g>
+<g id="${id}pearl"><ellipse cx=".6" cy="1.2" rx="5" ry="4.6" fill="#8d7b68" opacity=".45"/><circle r="5" fill="url(#${id}pearl)"/><circle r="4.6" fill="none" stroke="#f3d6e6" stroke-width=".7" opacity=".6"/><ellipse cx="-1.7" cy="-2" rx="1.7" ry="1.1" fill="#fff"/><path d="M-2.6 2.8Q0 4.2 2.6 2.8" stroke="#fff" stroke-width=".7" fill="none" opacity=".55"/></g>`;
 
 // ---------- hats ----------
 // Drawn straight in bot-crop units over the basket's own footprint (rim 38-184 at
@@ -100,15 +114,25 @@ export const HAT_ART = {
   // gold crown: the basket's tub and rim in gold, rubies and sapphires where the
   // slots are, five soft prongs with ball tips where the handle would be
   dynasty_crown: id => {
-    const prongs = PRONGS.map(([x, h, w]) => prong(x, h, w)).join('');
+    const back = [[64, 22], [96, 28], [128, 28], [160, 22]];
+    const front = PRONGS.map(([x, h, w]) => prong(x, h, w)).join('');
+    const ring = (cx, cy, rx, ry) => `M${cx - rx} ${cy}a${rx} ${ry} 0 1 0 ${rx * 2} 0a${rx} ${ry} 0 1 0 ${-rx * 2} 0Z`;
+    // gems follow the round band: narrower and further in towards the sides
+    const gems = [[60, 5, 22], [82, 9.5, 27], [112, 13.5, 31], [142, 9.5, 27], [164, 5, 22]];
     return `
-<path d="${prongs}" fill="url(#${id}gold)"/><path d="${prongs}" fill="url(#${id}shade)"/>
-${PRONGS.map(([x, h]) => `<circle cx="${x}" cy="${56 - h}" r="8.5" fill="url(#${id}goldBall)"/><ellipse cx="${x - 2.6}" cy="${52.6 - h}" rx="2.8" ry="1.9" fill="#fff" opacity=".85"/>`).join('')}
-<path d="${TUB}" fill="url(#${id}gold)"/><path d="${TUB}" fill="url(#${id}shade)"/>
-${SLOTS.map(([x, w, h]) => `<rect x="${x - w / 2 - 2}" y="${94 - h / 2 - 2}" width="${w + 4}" height="${h + 4}" rx="${w / 2 + 2}" fill="#9a5d05" opacity=".5"/><rect x="${x - w / 2}" y="${94 - h / 2}" width="${w}" height="${h}" rx="${w / 2}" fill="url(#${id}${x === 112 ? 'ruby' : 'sapphire'})"/><ellipse cx="${f(x - w * .2)}" cy="${f(94 - h * .27)}" rx="${f(w * .18)}" ry="${f(h * .12)}" fill="#fff" opacity=".85"/>`).join('')}
-<rect x="36" y="51" width="152" height="18" rx="9" fill="url(#${id}goldLip)"/><rect x="36" y="51" width="152" height="18" rx="9" fill="url(#${id}shade)"/>
-<path d="M46 56.5Q80 54 118 55" stroke="#fff" stroke-width="3.6" stroke-linecap="round" fill="none" opacity=".7" filter="url(#${id}glow)"/>
-<path d="M50 76L60 110" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".35" filter="url(#${id}glow)"/>`;
+${back.map(([x, h]) => `<path d="M${x - 11} 52Q${x - 4.5} ${52 - h * .5} ${x} ${52 - h}Q${x + 4.5} ${52 - h * .5} ${x + 11} 52Z" fill="url(#${id}goldDark)"/><circle cx="${x}" cy="${52 - h}" r="6" fill="url(#${id}goldBallDark)"/>`).join('')}
+<path d="${ring(112, 57, 72, 8.5)}" fill="url(#${id}inside)"/>
+<path d="${front}" fill="url(#${id}cone)"/>
+${PRONGS.map(([x, h, w]) => `<path d="M${x - w * .55} 58Q${x - w * .3} ${56 - h * .45} ${x - 1.4} ${60 - h}" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none" opacity=".55"/>`).join('')}
+${PRONGS.map(([x, h]) => `<circle cx="${x + 1.2}" cy="${57.6 - h}" r="8.5" fill="#6e3e03" opacity=".6"/><circle cx="${x}" cy="${56 - h}" r="8.5" fill="url(#${id}goldBall)"/><ellipse cx="${x - 2.8}" cy="${52.4 - h}" rx="2.9" ry="2" fill="#fff"/>`).join('')}
+<path d="${TUB}" fill="url(#${id}goldCyl)"/><path d="${TUB}" fill="url(#${id}ao)"/>
+<path d="M60 116Q112 122 164 116" stroke="#ffd87a" stroke-width="1.6" fill="none" opacity=".7"/>
+${gems.map(([x, w, h], i) => `<rect x="${x - w / 2 - 2.2}" y="${94 - h / 2 - 2.2}" width="${w + 4.4}" height="${h + 4.4}" rx="${w / 2 + 2.2}" fill="url(#${id}bevel)"/><rect x="${x - w / 2}" y="${94 - h / 2}" width="${w}" height="${h}" rx="${w / 2}" fill="url(#${id}${i === 2 ? 'ruby' : 'sapphire'})"/><rect x="${f(x - w * .3)}" y="${f(94 - h * .34)}" width="${f(w * .6)}" height="${f(h * .5)}" rx="${f(w * .3)}" fill="#fff" opacity=".22"/><path d="M${f(x - w / 2 + .8)} ${94}L${x} ${f(94 + h / 2 - 1)}L${f(x + w / 2 - .8)} ${94}" stroke="#000" stroke-width=".6" fill="none" opacity=".25"/><ellipse cx="${f(x - w * .2)}" cy="${f(94 - h * .3)}" rx="${f(w * .16)}" ry="${f(h * .1)}" fill="#fff"/>`).join('')}
+<path d="${ring(112, 57, 78, 11)}${ring(112, 57, 70.5, 8)}" fill="url(#${id}goldLip)" fill-rule="evenodd"/>
+<path d="M34 57a78 11 0 0 0 156 0v9a78 11 0 0 1 -156 0Z" fill="url(#${id}goldCyl)"/>
+<path d="M38 60a74 10 0 0 0 148 0" stroke="#fff6cf" stroke-width="1.8" fill="none" opacity=".8"/>
+<path d="M44 52a70 6 0 0 1 60 -5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".8" filter="url(#${id}glow)"/>
+<path d="M63 74L71 112" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".4" filter="url(#${id}glow)"/>`;
   },
   // silver tiara: a band on the rim and the basket's big round handle as the arch,
   // with an inner arch, a pink pill gem and a soft star on top
@@ -129,27 +153,47 @@ ${[58, 75, 92, 132, 149, 166].map(x => `<circle cx="${x}" cy="112" r="3.4" fill=
 
 // ---------- pendants: (0,0) is where they hang from, +y down ----------
 const PENDANT = {
-  // chunky gold medallion: ring of rubies round an embossed trophy with a "3"
-  hat_trick_chain: id => `<rect x="-4.5" y="-3" width="9" height="11" rx="4.5" fill="url(#${id}gold)"/>
-<circle cy="22" r="16" fill="url(#${id}goldBall)"/><circle cy="22" r="16" fill="url(#${id}shade)"/>
-<circle cy="22" r="11.2" fill="url(#${id}gold)"/>
-${Array.from({ length: 10 }, (_, i) => { const a = i / 10 * Math.PI * 2; return `<circle cx="${f(Math.sin(a) * 13.6)}" cy="${f(22 - Math.cos(a) * 13.6)}" r="1.7" fill="url(#${id}ruby)"/>`; }).join('')}
-<path d="M-6 14.5H6V18.5Q6 23.5 1.8 24.6V27H4.6V29.6H-4.6V27H-1.8V24.6Q-6 23.5 -6 18.5Z" fill="#a86605" opacity=".85"/>
-<text y="21.6" text-anchor="middle" font-size="6.4" font-weight="900" font-family="Mulish,Arial,sans-serif" fill="#ffe99a">3</text>
-<ellipse cx="-6" cy="13" rx="4" ry="2.4" fill="#fff" opacity=".7" filter="url(#${id}glow)"/>`,
-  // iced shield with a glossy flame
-  unstoppable_chain: id => `<rect x="-4" y="-3" width="8" height="10" rx="4" fill="url(#${id}silver)"/>
-<path d="M-14 7H14Q16 7 16 9.5V19Q16 30 0 36Q-16 30 -16 19V9.5Q-16 7 -14 7Z" fill="url(#${id}silver)"/>
-${[[-11, 11], [-5, 11], [1, 11], [7, 11], [12, 12], [-13, 17], [13, 18], [-12, 23], [12, 24], [-8, 29], [8, 29], [0, 32.5]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="url(#${id}ice)"/>`).join('')}
+  // chunky gold coin: you see its edge, a bevelled rim, a recessed face with an
+  // embossed trophy and "3", and a ring of ruby beads
+  hat_trick_chain: id => `<rect x="-5" y="-4" width="10" height="13" rx="5" fill="none" stroke="#6e3e03" stroke-width="3.6" transform="translate(.6 .8)"/><rect x="-5" y="-4" width="10" height="13" rx="5" fill="none" stroke="url(#${id}bevel)" stroke-width="3.4"/>
+<circle cx="2" cy="25" r="16" fill="#5a3204"/><circle cx="1" cy="23.6" r="16" fill="#a86605"/>
+<circle cy="22" r="16" fill="url(#${id}goldBall)"/>
+<circle cy="22" r="13.8" fill="none" stroke="url(#${id}bevel)" stroke-width="3.6"/>
+<circle cy="22" r="11.6" fill="url(#${id}recess)"/>
+${Array.from({ length: 10 }, (_, i) => { const a = i / 10 * Math.PI * 2, x = Math.sin(a) * 13.8, y = 22 - Math.cos(a) * 13.8; return `<circle cx="${f(x + .4)}" cy="${f(y + .5)}" r="2" fill="#4a0010" opacity=".6"/><circle cx="${f(x)}" cy="${f(y)}" r="2" fill="url(#${id}ruby)"/><circle cx="${f(x - .6)}" cy="${f(y - .7)}" r=".6" fill="#fff"/>`; }).join('')}
+<path d="M-6 14.5H6V18.5Q6 23.5 1.8 24.6V27H4.6V29.6H-4.6V27H-1.8V24.6Q-6 23.5 -6 18.5Z" fill="#6e3e03" transform="translate(.8 1)"/>
+<path d="M-6 14.5H6V18.5Q6 23.5 1.8 24.6V27H4.6V29.6H-4.6V27H-1.8V24.6Q-6 23.5 -6 18.5Z" fill="url(#${id}goldBall)"/>
+<text x=".5" y="22.2" text-anchor="middle" font-size="6.4" font-weight="900" font-family="Mulish,Arial,sans-serif" fill="#6e3e03">3</text>
+<text y="21.6" text-anchor="middle" font-size="6.4" font-weight="900" font-family="Mulish,Arial,sans-serif" fill="#fff2b0">3</text>
+<path d="M-9 10.5l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z" fill="#fff"/>`,
+  // thick iced shield: edge, bevel, recessed face, a raised glossy flame
+  unstoppable_chain: id => `<rect x="-4.5" y="-3" width="9" height="11" rx="4.5" fill="none" stroke="url(#${id}silverBevel)" stroke-width="3"/>
+<path d="M-14 7H14Q16 7 16 9.5V19Q16 30 0 36Q-16 30 -16 19V9.5Q-16 7 -14 7Z" fill="#4a525d" transform="translate(1.6 2.4)"/>
+<path d="M-14 7H14Q16 7 16 9.5V19Q16 30 0 36Q-16 30 -16 19V9.5Q-16 7 -14 7Z" fill="url(#${id}silverBevel)"/>
+<path d="M-10.5 10.5H10.5Q12 10.5 12 12.4V19Q12 27 0 31.6Q-12 27 -12 19V12.4Q-12 10.5 -10.5 10.5Z" fill="url(#${id}silverRecess)"/>
+${[[-13, 9], [-6, 8.6], [0, 8.6], [6, 8.6], [13, 9], [-14, 15], [14, 15], [-13.6, 21], [13.6, 21], [-10, 28], [10, 28], [0, 34]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.5" fill="url(#${id}ice)"/><circle cx="${x - .4}" cy="${y - .5}" r=".5" fill="#fff"/>`).join('')}
+<path d="M0 12Q8 17.5 7 24Q6 30 0 30.6Q-6 30 -7 24Q-7.2 19.4 -2.6 16.4Q-2 20 1 20.6Q2.6 16 0 12Z" fill="#8a2a0c" transform="translate(1 1.2)"/>
 <path d="M0 12Q8 17.5 7 24Q6 30 0 30.6Q-6 30 -7 24Q-7.2 19.4 -2.6 16.4Q-2 20 1 20.6Q2.6 16 0 12Z" fill="url(#${id}flame)"/>
 <path d="M0 21.4Q3 24 2.2 27Q1.2 28.8 0 28.8Q-2.4 28.4 -2.2 25.8Q-1.8 23.4 0 21.4Z" fill="#fff3c4"/>
-<ellipse cx="-7" cy="11" rx="4" ry="2" fill="#fff" opacity=".8" filter="url(#${id}glow)"/>`,
-  // big pearl and a glossy teardrop diamond
-  flawless_pearls: id => `<circle cy="5.4" r="5.4" fill="url(#${id}pearl)"/><ellipse cx="-1.8" cy="3.6" rx="1.7" ry="1.1" fill="#fff"/>
-<path d="M0 11.5Q9 21 9 26.5Q9 34 0 34Q-9 34 -9 26.5Q-9 21 0 11.5Z" fill="url(#${id}ice)"/>
-<path d="M-4.5 22Q-3 18 0 15" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/>`,
-  lightning_earrings: id => `<circle r="2.6" fill="url(#${id}goldBall)"/><path d="M1.8 1.5L-5 12H.2L-2.8 21.5L5.8 9.2H.8L4.1 1.5Z" fill="url(#${id}gold)" stroke="url(#${id}gold)" stroke-width="1.6" stroke-linejoin="round"/><path d="M1 3.5L-2.4 9" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>`,
-  banana_hoops: id => `<circle cy="8" r="7.6" fill="none" stroke="url(#${id}gold)" stroke-width="3.2"/><path d="M-4 6A5.2 5.2 0 0 1 2 2.6" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".8"/><path d="M-3.4 14.5Q-1 21.5 6.5 19.4Q2.8 18.6 1.2 15.6Q0 13.6 -.6 12.8Z" fill="#f1c232"/><path d="M-1.6 15.4Q0 18.4 3.4 19" stroke="#fff6c9" stroke-width="1" fill="none" stroke-linecap="round"/>`,
+<path d="M-4.6 22Q-4.4 18.6 -1.8 16.8" stroke="#fff" stroke-width="1.2" stroke-linecap="round" fill="none" opacity=".8"/>`,
+  // big pearl and a faceted diamond drop
+  flawless_pearls: id => `<circle cx=".8" cy="6.4" r="6" fill="#8d7b68" opacity=".45"/><circle cy="5.4" r="6" fill="url(#${id}pearl)"/><ellipse cx="-2" cy="3.4" rx="1.9" ry="1.2" fill="#fff"/>
+<path d="M0 12L9.5 22L0 36L-9.5 22Z" fill="#5d8fae" transform="translate(1.2 1.4)" opacity=".6"/>
+<path d="M0 12L9.5 22L0 36L-9.5 22Z" fill="#cfefff"/>
+<path d="M0 12L-9.5 22H-3.2Z" fill="#ffffff"/><path d="M0 12L-3.2 22H3.2Z" fill="#e8f8ff"/><path d="M0 12L3.2 22H9.5Z" fill="#a9d8f2"/>
+<path d="M-9.5 22L0 36L-3.2 22Z" fill="#bfe6fb"/><path d="M-3.2 22L0 36L3.2 22Z" fill="#8fc8e8"/><path d="M3.2 22L0 36L9.5 22Z" fill="#6aaed6"/>
+<path d="M-6 21.4l.8-2.2" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>`,
+  lightning_earrings: id => `<circle cx=".5" cy=".6" r="3.2" fill="#6e3e03" opacity=".6"/><circle r="3.2" fill="url(#${id}goldBall)"/><circle cx="-1" cy="-1.1" r=".9" fill="#fff"/>
+<path d="M1.8 2.5L-5 13H.2L-2.8 22.5L5.8 10.2H.8L4.1 2.5Z" fill="#6e3e03" stroke="#6e3e03" stroke-width="1.6" stroke-linejoin="round" transform="translate(1.4 1.2)"/>
+<path d="M1.8 2.5L-5 13H.2L-2.8 22.5L5.8 10.2H.8L4.1 2.5Z" fill="url(#${id}cone)" stroke="url(#${id}cone)" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M1.6 3.8L-3.4 11.6M-1.2 17.6L-2 20.6" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".9"/>`,
+  banana_hoops: id => `<circle cx=".7" cy="9" r="8" fill="none" stroke="#6e3e03" stroke-width="4" opacity=".7"/>
+<circle cy="8" r="8" fill="none" stroke="url(#${id}goldCyl)" stroke-width="3.6"/>
+<path d="M-5.6 3.4A8 8 0 0 1 1.4 .2" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+<path d="M6.6 11A8 8 0 0 1 1 15.9" stroke="#7a4604" stroke-width="1" fill="none" stroke-linecap="round" opacity=".7"/>
+<path d="M-3.4 14.5Q-1 21.5 6.5 19.4Q2.8 18.6 1.2 15.6Q0 13.6 -.6 12.8Z" fill="#9a6a08" transform="translate(.7 .8)"/>
+<path d="M-3.4 14.5Q-1 21.5 6.5 19.4Q2.8 18.6 1.2 15.6Q0 13.6 -.6 12.8Z" fill="url(#${id}banana)"/>
+<path d="M-1.8 15.4Q0 18.4 3.4 19" stroke="#fffbe0" stroke-width="1" fill="none" stroke-linecap="round"/><circle cx="6.4" cy="19.3" r=".9" fill="#5a3a12"/>`,
 };
 
 // ---------- the rig: physics + live SVG for one bot ----------
@@ -197,11 +241,12 @@ export function createBlingRig(ids) {
         const count = Math.ceil(NECK[p.id].length * 1.12 / NECK[p.id].gap) + 2;
         // pearls are strung on a fine gold chain that shows between them
         const string = link === 'pearl' ? `<path fill="none" stroke="#9a5d05" stroke-width="2.6" stroke-linecap="round"/><path fill="none" stroke="url(#${id}goldLip)" stroke-width="1.6" stroke-dasharray="1.6 1.2" stroke-linecap="round"/>` : '';
-        s += `<g data-k="${i}" filter="url(#${id}drop)">${string}` + Array.from({ length: count }, (_, j) => {
+        const shadow = `<path fill="none" stroke="#2a0008" stroke-opacity=".3" stroke-width="9" stroke-linecap="round" transform="translate(1.5 4.5)" filter="url(#${id}soft)"/>`;
+        s += `<g data-k="${i}">${shadow}${string}` + Array.from({ length: count }, (_, j) => {
           const kind = link === 'cuban' ? (j % 2 ? 'cubanSide' : 'cuban') : link === 'rope' ? (j % 3 === 1 ? 'ropeIce' : 'rope') : 'pearl';
           return `<use href="#${id}${kind}"/>`;
-        }).join('') + `<g>${PENDANT[p.id](id)}</g></g>`;
-      } else s += `<g data-k="${i}" filter="url(#${id}drop)"><path fill="none" stroke="url(#${id}gold)" stroke-width="1.4" stroke-linecap="round"/><g>${PENDANT[p.id](id)}</g></g>`;
+        }).join('') + `<g filter="url(#${id}drop)">${PENDANT[p.id](id)}</g></g>`;
+      } else s += `<g data-k="${i}" filter="url(#${id}drop)"><path fill="none" stroke="#6e3e03" stroke-width="2.2" stroke-linecap="round"/><path fill="none" stroke="url(#${id}goldLip)" stroke-width="1.3" stroke-linecap="round"/><g>${PENDANT[p.id](id)}</g></g>`;
     });
     svg.innerHTML = s;
     nodes = parts.map((p, i) => {
@@ -233,8 +278,9 @@ export function createBlingRig(ids) {
         n.tail.setAttribute('transform', `translate(${f(m[0])} ${f(m[1] + 2)}) rotate(${f(Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI)}) scale(${PENDANT_SCALE})`);
       } else {
         const pts = p.body.points, a = pts[pts.length - 2], z = pts[pts.length - 1];
-        n.paths[0].setAttribute('d', `M${pts.map(q => `${f(q[0])} ${f(q[1])}`).join('L')}`);
-        n.tail.setAttribute('transform', `translate(${f(z[0])} ${f(z[1])}) rotate(${f(-Math.atan2(z[0] - a[0], z[1] - a[1]) * 180 / Math.PI)})`);
+        const d = `M${pts.map(q => `${f(q[0])} ${f(q[1])}`).join('L')}`;
+        for (const path of n.paths) path.setAttribute('d', d);
+        n.tail.setAttribute('transform', `translate(${f(z[0])} ${f(z[1])}) rotate(${f(-Math.atan2(z[0] - a[0], z[1] - a[1]) * 180 / Math.PI)}) scale(${EAR_SCALE})`);
       }
     });
   }
