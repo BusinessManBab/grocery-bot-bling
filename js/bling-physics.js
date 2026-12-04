@@ -4,7 +4,7 @@
 
 export const BOT = {
   origin: [112.06, 261.65], // feet: the body's transform origin
-  head: [112, 105.5], // top of the dome, where a hat sits
+  head: [112, 119], // the rim round the top opening, where the basket (or a hat) sits
   domeRadius: 192, // fitted to the body sprite's silhouette near the top
   bodyH: 147.14, // meta.base[1] - meta.seat[1]
   // eye boxes at rest (centre, half width, half height), used to keep chains off the face
@@ -24,6 +24,14 @@ export function bodyPoint(pose, [x, y]) {
   const dx = (x - ox) * pose.sx, dy = (y - oy) * pose.sy;
   const c = Math.cos(rad(pose.lean)), s = Math.sin(rad(pose.lean));
   return [ox + dx * c - dy * s, oy + dx * s + dy * c + pose.lift];
+}
+
+// Inverse of bodyPoint: a world point in resting-body coordinates.
+export function restPoint(pose, [X, Y]) {
+  const [ox, oy] = BOT.origin;
+  const dx = X - ox, dy = Y - pose.lift - oy;
+  const c = Math.cos(rad(pose.lean)), s = Math.sin(rad(pose.lean));
+  return [ox + (dx * c + dy * s) / pose.sx, oy + (-dx * s + dy * c) / pose.sy];
 }
 
 export const REST_POSE = Object.freeze({ lift: 0, lean: 0, sx: 1, sy: 1 });
@@ -98,7 +106,9 @@ export function createHat({ restitution = .28, friction = 7, drag = .35, spin = 
 
 // A chain or earring: a Verlet rope pinned to body points. Heavier beads (pendants)
 // swing slower and pull the chain into a V; links never stretch more than a few %.
-export function createRope({ anchors, length, nodes = 14, heavy = {}, damping = .9965, iterations = 24 }) {
+// hug(x) -> y: optional surface in resting-body coordinates the rope can't rise above.
+// A necklace drapes over the round chest under the face instead of cutting across it.
+export function createRope({ anchors, length, nodes = 14, heavy = {}, damping = .9965, iterations = 24, hug = null }) {
   const pins = anchors.length;
   const segs = nodes - 1;
   const rest = length / segs;
@@ -136,6 +146,11 @@ export function createRope({ anchors, length, nodes = 14, heavy = {}, damping = 
         const k = (d - rest) / d / (wa + wb);
         a[0] += dx * k * wa; a[1] += dy * k * wa;
         b[0] -= dx * k * wb; b[1] -= dy * k * wb;
+      }
+      if (hug) for (let i = 0; i < nodes; i++) {
+        if (!w[i]) continue;
+        const r = restPoint(pose, p[i]), floor = hug(r[0]);
+        if (r[1] < floor) { const back = bodyPoint(pose, [r[0], floor]); p[i][0] = back[0]; p[i][1] = back[1]; }
       }
     }
   };

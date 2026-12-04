@@ -30,13 +30,24 @@ const SETS = [
 for (const s of SETS) botCard(document.getElementById('sets'), { ...s, text: s.ids.map(id => BLING.find(b => b.id === id).name).join(' · ') });
 
 const trucks = document.getElementById('trucks');
-const TRUCK_LOOK = { gold: { color: 'lemon', head: 'high' }, midnight: { color: 'milk', head: 'flat', visor: 'none' }, norway: { color: 'red', head: 'nose' }, galaxy: { color: 'plum', head: 'slant' }, flames: { color: 'ink', head: 'high' }, capital: { color: 'milk', head: 'flat' } };
-for (const s of TRUCK_SKINS) {
+const STOCK = { color: 'red', carriage: 'box', head: 'flat', decal: 'stripe', eyes: 'dots', visor: 'none' };
+const truckCard = (host, html, title, ach, text) => {
   const card = document.createElement('div');
   card.className = 'card';
-  card.innerHTML = `<div class="tstage">${truckSkinSvg({ carriage: 'box', decal: 'plain', eyes: 'dots', ...TRUCK_LOOK[s.id] }, s.id, 'truck')}</div><h3>${s.name}</h3><span class="ach">🏆 ${NAMES[s.achievement]}</span><p>${s.blurb.split(': ').pop()}</p>`;
-  trucks.append(card);
-}
+  card.innerHTML = `<div class="tstage">${html}</div><h3>${title}</h3>${ach ? `<span class="ach">🏆 ${ach}</span>` : ''}<p>${text}</p>`;
+  host.append(card);
+};
+truckCard(trucks, truckSkinSvg(STOCK, null, null, 'truck'), 'Stock truck', '', 'For comparison: the normal truck, unchanged.');
+for (const s of TRUCK_SKINS) truckCard(trucks, truckSkinSvg(STOCK, s.id, null, 'truck'), s.name, NAMES[s.achievement], s.blurb.split(': ').pop());
+
+const rides = document.getElementById('rides');
+const RIDES = [
+  ['dynasty_crown', 'gold', STOCK, 'Crown + 24-Karat Rims'],
+  ['galaxy_tiara', 'galaxy', { ...STOCK, color: 'plum', head: 'slant' }, 'Tiara + Star Rims'],
+  ['dynasty_crown', 'midnight', { ...STOCK, color: 'milk', head: 'high', carriage: 'cooler' }, 'Crown on a high cab'],
+  ['galaxy_tiara', 'norway', { ...STOCK, head: 'nose', carriage: 'canvas' }, 'Tiara on a nose cab'],
+];
+for (const [hat, skin, look, title] of RIDES) truckCard(rides, truckSkinSvg(look, skin, hat, 'truck'), title, '', 'When the bot wears a crown or tiara, it rides on the cab roof too.');
 
 // dress-up mirror: one per slot
 const mirror = botCard(document.getElementById('mirror'), { title: 'Your bot', text: 'Pick one per slot. Only claimed achievements unlock items in the real game.', ids: [], colour: 'red' });
