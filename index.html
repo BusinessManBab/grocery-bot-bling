@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grocery Bot – achievement bling (design preview)</title>
+<style>
+  :root { --ink: #171412; --red: #c8102e; --paper: #faf6f1; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 Mulish, system-ui, Arial, sans-serif; color: var(--ink); background: var(--paper); }
+  header { padding: 28px 20px 8px; max-width: 1180px; margin: 0 auto; }
+  h1 { margin: 0 0 6px; font-size: 30px; font-weight: 900; }
+  header p { margin: 0; max-width: 760px; color: #5a514b; }
+  .hint { display: inline-block; margin-top: 10px; padding: 6px 12px; border-radius: 999px; background: var(--red); color: #fff; font-weight: 800; }
+  section { max-width: 1180px; margin: 0 auto; padding: 18px 20px 6px; }
+  h2 { margin: 18px 0 10px; font-size: 20px; font-weight: 900; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .card { background: #fff; border-radius: 18px; padding: 14px 14px 16px; box-shadow: 0 1px 0 #e8e0d8, 0 8px 24px rgba(40, 20, 10, .06); }
+  .stage { position: relative; height: 230px; display: flex; align-items: flex-end; justify-content: center; border-radius: 12px; background: radial-gradient(ellipse at 50% 92%, #efe5da 0 30%, transparent 31%), linear-gradient(#fff, #f4ede6); overflow: visible; }
+  .stage.dark { background: radial-gradient(ellipse at 50% 92%, #2c2638 0 30%, transparent 31%), linear-gradient(#3b3150, #1d1724); }
+  .gbot { position: relative; display: block; width: 120px; aspect-ratio: var(--ar); margin-bottom: 18px; padding: 0; border: 0; background: none; cursor: pointer; overflow: visible; -webkit-tap-highlight-color: transparent; }
+  .gbot-body, .gbot-basket, .gbot-face { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .gbot-body { display: block; will-change: transform; }
+  .gbot-body img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; }
+  .gbot-face { overflow: visible; pointer-events: none; }
+  .gbot-basket { will-change: transform; pointer-events: none; user-select: none; }
+  .gbot-shadow { position: absolute; max-width: none; pointer-events: none; user-select: none; }
+  .gbot:focus-visible { outline: 2px solid var(--red); outline-offset: 6px; border-radius: 40%; }
+  .big .stage { height: 330px; }
+  .big .gbot { width: 180px; }
+  .card h3 { margin: 12px 0 2px; font-size: 16px; font-weight: 900; }
+  .card .ach { display: inline-block; margin: 2px 0 4px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; background: #f6ecd2; color: #7a5600; }
+  .card p { margin: 0; color: #5a514b; font-size: 13.5px; }
+  .truck { width: 100%; height: auto; display: block; }
+  .tstage { padding: 18px 6px 6px; border-radius: 12px; background: linear-gradient(#fff, #f4ede6); }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; }
+  .controls button { font: inherit; font-weight: 800; padding: 7px 14px; border-radius: 999px; border: 2px solid var(--ink); background: #fff; cursor: pointer; }
+  .controls button[aria-pressed=true] { background: var(--ink); color: #fff; }
+  footer { max-width: 1180px; margin: 24px auto 40px; padding: 0 20px; color: #7a716b; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Achievement bling</h1>
+  <p>Design preview for the <code>feat/achievements</code> work on grocerybot.no: things a bot can wear once it has claimed the most notable achievements, plus truck skins. Uses the real garage bot and real physics: the crown and tiara sit loose on the head instead of the basket, chains and earrings swing.</p>
+  <span class="hint">Click a bot to make it jump</span>
+</header>
+<section class="big">
+  <h2>Try it on</h2>
+  <div class="controls" id="dressup"></div>
+  <div class="grid" style="grid-template-columns: minmax(260px, 420px)"><div class="card" id="mirror"></div></div>
+</section>
+<section><h2>Head (replaces the basket)</h2><div class="grid" id="head"></div></section>
+<section><h2>Chains</h2><div class="grid" id="neck"></div></section>
+<section><h2>Earrings</h2><div class="grid" id="ears"></div></section>
+<section><h2>Full sets</h2><div class="grid" id="sets"></div></section>
+<section><h2>Truck skins</h2><div class="grid" id="trucks"></div></section>
+<footer>Design draft, branch <code>first-draft-achievement-bling</code>. Example data only, nothing here talks to the game server.</footer>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
